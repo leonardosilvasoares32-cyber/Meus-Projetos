@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financeiro Pessoal</title>
+    
+    <link rel="stylesheet" href="style.css"> 
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+    <header>
+        <h1>Controle Financeiro</h1>
+    </header>
+
+    <main>
+        <div class="tabs">
+            <button class="tab-button ativa" onclick="mudarAba('abaDashboard')">Dashboard</button>
+            <button class="tab-button" onclick="mudarAba('abaNovoLancamento')">Novo Lançamento</button>
+            <button class="tab-button" onclick="mudarAba('abaLancamentos')">Lançamentos Registrados</button>
+            <button class="tab-button" onclick="mudarAba('abaPendentes')">Contas Pendentes</button>
+            <button class="tab-button" onclick="mudarAba('abaRelatorio')">Relatório de Despesas</button>
+        </div>
+
+        <div id="abaDashboard" class="aba-conteudo">
+            <h2>Dashboard Resumo</h2>
+
+                        <div class="filtro-mes-dashboard">
+                <label for="dashboardMes">Ver Saldo de:</label>
+                <input type="month" id="dashboardMes" class="filtro-input">
+            </div>
+                        <div class="dashboard-cards">
+                <div class="card card-receita">
+                    <h3>Total Receitas (Mês Selecionado)</h3>
+                    <p id="totalReceitas">R$ 0,00</p>
+                </div>
+                <div class="card card-despesa">
+                    <h3>Total Despesas (Mês Selecionado)</h3>
+                    <p id="totalDespesas">R$ 0,00</p>
+                </div>
+                <div class="card card-saldo">
+                    <h3>Saldo Atual (Mês Selecionado)</h3>
+                    <p id="saldoAtual" style="color: #007bff;">R$ 0,00</p>
+                </div>
+            </div>
+
+            <div class="grafico-container">
+                <h3>Movimentação Mensal (Receita vs Despesa)</h3>
+                <canvas id="graficoMovimentacao"></canvas>
+            </div>
+        </div>
+
+        <div id="abaNovoLancamento" class="aba-conteudo oculto">
+            <h2>Registrar Novo Lançamento</h2>
+            <form id="formNovoLancamento">
+                
+                <div class="form-group">
+                    <label for="tipo">Tipo:</label>
+                    <select id="tipo" required>
+                        <option value="Receita">Receita</option>
+                        <option value="Despesa">Despesa</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="descricao">Descrição:</label>
+                    <input type="text" id="descricao" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="categoria">Categoria:</label>
+                    <input type="text" id="categoria" list="listaCategorias" required placeholder="Ex: Salário, Aluguel, Alimentação">
+                    <datalist id="listaCategorias"></datalist>
+                </div>
+
+                <div class="form-group">
+                    <label for="valor">Valor (R$):</label>
+                    <input type="text" id="valor" required pattern="[0-9]+([,\.][0-9]{1,2})?">
+                </div>
+
+                <div class="form-group">
+                    <label for="data_transacao">Data da Transação:</label>
+                    <input type="date" id="data_transacao" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="status">Status:</label>
+                    <select id="status" required>
+                        <option value="concluido">Concluído</option>
+                        <option value="pendente">Pendente</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="data_vencimento">Data de Vencimento (Se Pendente):</label>
+                    <input type="date" id="data_vencimento" disabled>
+                </div>
+
+                <button type="submit" class="btn-primary">Cadastrar Lançamento</button>
+            </form>
+        </div>
+
+        <div id="abaLancamentos" class="aba-conteudo oculto">
+            <h2>Lançamentos Registrados</h2>
+            
+            <div class="filtro-container">
+                <div class="filtro-group">
+                    <div class="filtro-item">
+                        <label for="filtroTipo">Tipo:</label>
+                        <select id="filtroTipo">
+                            <option value="">Todos</option>
+                            <option value="Receita">Receita</option>
+                            <option value="Despesa">Despesa</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filtro-item">
+                        <label for="filtroCategoria">Categoria:</label>
+                        <input type="text" id="filtroCategoria" list="listaCategoriasFiltro" placeholder="Todas">
+                        <datalist id="listaCategoriasFiltro"></datalist>
+                    </div>
+                </div>
+
+                <div class="filtro-group">
+                    <div class="filtro-item">
+                        <label for="filtroDataInicial">Data Inicial:</label>
+                        <input type="date" id="filtroDataInicial">
+                    </div>
+                    
+                    <div class="filtro-item">
+                        <label for="filtroDataFinal">Data Final:</label>
+                        <input type="date" id="filtroDataFinal">
+                    </div>
+                </div>
+
+                <div class="filtro-group botoes-filtro">
+                    <button id="aplicarFiltroBtn" class="btn-primary">Aplicar Filtros</button>
+                    <button id="limparFiltroBtn" class="btn-secondary">Limpar Filtros</button>
+                </div>
+            </div>
+            <div class="tabela-container">
+                <table id="tabelaLancamentos" class="tabela-dados">
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-column="data_transacao">Data <span class="sort-icon"></span></th>
+                            <th class="sortable" data-column="tipo">Tipo <span class="sort-icon"></span></th>
+                            <th class="sortable" data-column="descricao">Descrição <span class="sort-icon"></span></th>
+                            <th class="sortable" data-column="categoria">Categoria <span class="sort-icon"></span></th>
+                            <th class="sortable" data-column="valor">Valor <span class="sort-icon"></span></th>
+                            <th class="sortable" data-column="status">Status <span class="sort-icon"></span></th>
+                            <th class="sortable" data-column="data_vencimento">Vencimento <span class="sort-icon"></span></th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="abaPendentes" class="aba-conteudo oculto">
+            <h2>Contas Pendentes (a Pagar/Receber)</h2>
+            
+            <div class="filtro-container">
+                <div class="filtro-group">
+                    <div class="filtro-item">
+                        <label for="filtroPendentesTipo">Tipo:</label>
+                        <select id="filtroPendentesTipo">
+                            <option value="">Todos</option>
+                            <option value="Receita">Receita</option>
+                            <option value="Despesa">Despesa</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filtro-item">
+                        <label for="filtroPendentesCategoria">Categoria:</label>
+                        <input type="text" id="filtroPendentesCategoria" list="listaCategoriasFiltro" placeholder="Todas">
+                    </div>
+
+                    <div class="filtro-group botoes-filtro">
+                        <button id="aplicarFiltroPendentesBtn" class="btn-primary">Aplicar</button>
+                        <button id="limparFiltroPendentesBtn" class="btn-secondary">Limpar</button>
+                    </div>
+                </div>
+            </div>
+            <div class="alerta">
+                **Atenção:** Os lançamentos estão ordenados pela data de vencimento. As cores indicam o status de urgência.
+            </div>
+            
+                        <div class="tabela-container">
+                <table id="tabelaPendentes" class="tabela-dados">
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-column="data_vencimento">Vencimento <span class="sort-icon"></span></th>
+                            <th class="sortable" data-column="tipo">Tipo <span class="sort-icon"></span></th>
+                            <th class="sortable" data-column="descricao">Descrição <span class="sort-icon"></span></th>
+                            <th class="sortable" data-column="categoria">Categoria <span class="sort-icon"></span></th>
+                            <th class="sortable" data-column="valor">Valor <span class="sort-icon"></span></th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+            
+            <div id="pendentesCardsContainer" class="pendentes-cards-container">
+                </div>
+        </div>
+
+        <div id="abaRelatorio" class="aba-conteudo oculto">
+            <h2>Relatório de Despesas por Categoria</h2>
+            
+            <div class="filtro-mes-relatorio">
+                <label for="relatorioMes">Selecione o Mês:</label>
+                <input type="month" id="relatorioMes">
+            </div>
+
+            <div class="relatorio-content">
+                <div class="grafico-container relatorio-grafico">
+                    <h3>Distribuição de Despesas</h3>
+                    <canvas id="graficoDespesasCategoria"></canvas>
+                </div>
+                
+                <div class="relatorio-tabela-container">
+                    <h3>Totais por Categoria</h3>
+                    <table id="tabelaRelatorio" class="tabela-dados">
+                        <thead>
+                            <tr>
+                                <th>Categoria</th>
+                                <th style="text-align: right;">Total Gasto</th>
+                                <th style="text-align: right;">% do Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaRelatorioCorpo">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="modalEdicao" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fecharModal()">&times;</span>
+            <h2>Editar Lançamento</h2>
+            <form id="formEdicaoLancamento">
+                <input type="hidden" id="editId">
+                
+                <div class="form-group">
+                    <label for="editTipo">Tipo:</label>
+                    <select id="editTipo" required>
+                        <option value="Receita">Receita</option>
+                        <option value="Despesa">Despesa</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="editDescricao">Descrição:</label>
+                    <input type="text" id="editDescricao" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editCategoria">Categoria:</label>
+                    <input type="text" id="editCategoria" list="listaCategorias" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editValor">Valor (R$):</label>
+                    <input type="text" id="editValor" required pattern="[0-9]+([,\.][0-9]{1,2})?">
+                </div>
+
+                <div class="form-group">
+                    <label for="editDataTransacao">Data da Transação:</label>
+                    <input type="date" id="editDataTransacao" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editStatus">Status:</label>
+                    <select id="editStatus" required>
+                        <option value="concluido">Concluído</option>
+                        <option value="pendente">Pendente</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="editDataVencimento">Data de Vencimento (Se Pendente):</label>
+                    <input type="date" id="editDataVencimento" disabled>
+                </div>
+
+                <button type="submit" class="btn-primary">Salvar Alterações</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

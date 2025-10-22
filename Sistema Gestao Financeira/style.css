@@ -1,0 +1,439 @@
+/* Estilos Gerais */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f4f4;
+    color: #333;
+}
+
+header {
+    background-color: #007bff;
+    color: white;
+    padding: 15px 20px;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+main {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 20px;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+h2 {
+    color: #007bff;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+
+/* Abas */
+.tabs {
+    display: flex;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #ccc;
+}
+
+.tab-button {
+    background-color: #f8f9fa;
+    border: none;
+    padding: 10px 15px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s, color 0.3s;
+    border-radius: 5px 5px 0 0;
+    margin-right: 5px;
+}
+
+.tab-button.ativa {
+    background-color: #007bff;
+    color: white;
+    border-bottom: 3px solid #0056b3;
+}
+
+.aba-conteudo.oculto {
+    display: none;
+}
+
+
+/* ==================================== */
+/* ESTILO DE BOTÕES */
+/* ==================================== */
+.btn-primary {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.btn-secondary:hover {
+    background-color: #5a6268;
+}
+
+.btn-editar, .btn-remover, .btn-confirmar {
+    padding: 5px 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-left: 5px;
+}
+
+.btn-editar { background-color: #ffc107; color: #333; }
+.btn-editar:hover { background-color: #e0a800; }
+
+.btn-remover { background-color: #dc3545; color: white; }
+.btn-remover:hover { background-color: #c82333; }
+
+.btn-confirmar { background-color: #28a745; color: white; }
+.btn-confirmar:hover { background-color: #1e7e34; }
+
+
+/* ==================================== */
+/* FORMULÁRIOS E GRUPOS */
+/* ==================================== */
+#formNovoLancamento, #formEdicaoLancamento {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    padding-bottom: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #555;
+}
+
+.form-group input, 
+.form-group select {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 16px;
+    width: 100%;
+    box-sizing: border-box; /* Inclui padding e border na largura total */
+}
+
+/* Botão de submit no formulário */
+#formNovoLancamento button[type="submit"], 
+#formEdicaoLancamento button[type="submit"] {
+    align-self: end; /* Alinha o botão com os campos de texto */
+    grid-column: span 1; /* Permite que ocupe uma coluna no grid */
+    margin-top: 10px;
+}
+
+
+/* ==================================== */
+/* NOVO CSS PARA MELHORIA DE FILTROS (ABA LANÇAMENTOS) */
+/* ==================================== */
+
+.filtro-container {
+    display: flex;
+    flex-wrap: wrap; 
+    gap: 20px; 
+    margin-bottom: 20px;
+    padding: 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: #f9f9f9;
+}
+
+.filtro-group {
+    display: flex;
+    gap: 15px; 
+    flex-grow: 1; 
+    min-width: 300px; 
+    align-items: flex-end; /* Alinha os inputs pela base */
+}
+
+.filtro-item {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    min-width: 120px;
+}
+
+.filtro-item label {
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #555;
+}
+
+.filtro-item input,
+.filtro-item select {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+    width: 100%; 
+    box-sizing: border-box;
+}
+
+.botoes-filtro {
+    display: flex;
+    align-self: flex-end; 
+    gap: 10px;
+    flex-grow: 0; 
+}
+
+.botoes-filtro button {
+    padding: 10px 15px;
+    font-size: 14px;
+}
+
+/* Responsividade para Filtros */
+@media (max-width: 850px) {
+    .filtro-container {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .filtro-group {
+        flex-direction: row;
+        gap: 10px;
+        min-width: 100%;
+        align-items: stretch;
+    }
+    .filtro-item {
+        min-width: 100px;
+        flex-basis: 0;
+    }
+    .botoes-filtro {
+        justify-content: space-around;
+        width: 100%;
+        margin-top: 10px;
+    }
+    .botoes-filtro button {
+        flex-grow: 1;
+    }
+}
+
+
+/* ==================================== */
+/* DASHBOARD E GRÁFICOS */
+/* ==================================== */
+.dashboard-cards {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.card {
+    flex: 1;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    min-width: 250px;
+}
+
+.card h3 {
+    margin-top: 0;
+    font-size: 16px;
+    color: #666;
+}
+
+.card p {
+    font-size: 28px;
+    font-weight: bold;
+    margin: 5px 0 0 0;
+}
+
+.card-receita { background-color: #d4edda; border-left: 5px solid #28a745; }
+.card-despesa { background-color: #f8d7da; border-left: 5px solid #dc3545; }
+.card-saldo { background-color: #cce5ff; border-left: 5px solid #007bff; }
+
+.grafico-container {
+    height: 400px;
+    margin-bottom: 20px;
+    padding: 10px;
+    border: 1px solid #eee;
+    border-radius: 8px;
+}
+
+
+/* ==================================== */
+/* TABELA DE DADOS */
+/* ==================================== */
+.tabela-container {
+    overflow-x: auto;
+}
+
+.tabela-dados {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.tabela-dados th, .tabela-dados td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+.tabela-dados th {
+    background-color: #f8f9fa;
+    color: #333;
+    cursor: pointer;
+}
+
+.tabela-dados tbody tr:hover {
+    background-color: #f1f1f1;
+}
+
+/* Ícones de Ordenação */
+.sortable {
+    position: relative;
+    padding-right: 25px;
+}
+
+.sort-icon {
+    display: inline-block;
+    width: 0;
+    height: 0;
+    vertical-align: middle;
+    margin-left: 5px;
+    border-style: solid;
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    opacity: 0.4;
+}
+
+.sortable.sort-asc .sort-icon {
+    border-width: 0 4px 6px 4px;
+    border-color: transparent transparent #333 transparent;
+    opacity: 1;
+}
+
+.sortable.sort-desc .sort-icon {
+    border-width: 6px 4px 0 4px;
+    border-color: #333 transparent transparent transparent;
+    opacity: 1;
+}
+
+
+/* ==================================== */
+/* TABELA PENDENTES (Alertas) */
+/* ==================================== */
+.alerta {
+    padding: 10px;
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeeba;
+    border-radius: 4px;
+    margin-bottom: 15px;
+}
+
+.tabela-dados tr.vencido {
+    background-color: #f8d7da; /* Vermelho claro */
+}
+.tabela-dados tr.alerta-vencimento {
+    background-color: #fff3cd; /* Amarelo claro (Vence hoje) */
+}
+.tabela-dados tr.proximo-vencimento {
+    background-color: #ffe8a1; /* Amarelo escuro (Próximos 7 dias) */
+}
+
+
+/* ==================================== */
+/* RELATÓRIO DE DESPESAS */
+/* ==================================== */
+.filtro-mes-relatorio {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.relatorio-content {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.relatorio-grafico {
+    flex: 1;
+    min-width: 350px;
+    max-width: 500px; 
+    height: 400px;
+}
+
+.relatorio-tabela-container {
+    flex: 2;
+    min-width: 300px;
+}
+
+
+/* ==================================== */
+/* MODAL */
+/* ==================================== */
+.modal {
+    display: none; 
+    position: fixed; 
+    z-index: 1000; 
+    left: 0;
+    top: 0;
+    width: 100%; 
+    height: 100%; 
+    overflow: auto; 
+    background-color: rgba(0,0,0,0.4); 
+}
+
+.modal-content {
+    background-color: #fefefe;
+    margin: 10% auto; 
+    padding: 20px;
+    border: 1px solid #888;
+    width: 80%; 
+    max-width: 600px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.modal-content h2 {
+    color: #007bff;
+}
+
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close:hover,
+.close:focus {
+    color: #000;
+    text-decoration: none;
+}
